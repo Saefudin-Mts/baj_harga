@@ -1,9 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const isGitHubPages = process.env.GITHUB_PAGES === 'true'
-
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: isGitHubPages ? '/baj_harga/' : '/baj-pricelist/',
-})
+  base: command === 'build' ? '/baj_harga/' : '/',
+}))

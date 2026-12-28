@@ -1,16 +1,23 @@
-# React + Vite
+# BAJ Pricelist
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Development
 
-Currently, two official plugins are available:
+1. Install dependencies with `npm ci`.
+2. Create `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Run `npm run dev`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The local Vite base path is `/baj-pricelist/`.
 
-## React Compiler
+## Publish on GitHub Pages
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The workflow in `.github/workflows/deploy-pages.yml` builds and publishes the app when changes are pushed to `main`.
 
-## Expanding the Oxlint configuration
+1. In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+2. In **Settings → Secrets and variables → Actions**, add repository secrets:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. Push the changes to the `main` branch and wait for the **Deploy GitHub Pages** workflow to finish.
+4. The project site will be available at `https://saefudin-mts.github.io/baj_harga/`.
+5. In Supabase **Authentication → URL Configuration**, set the Site URL to that address and add it to the allowed redirect URLs.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The Supabase anon key is used by the browser app. Never put the service-role key in a `VITE_*` variable or in GitHub Pages. Deploy Edge Functions and apply database migrations to Supabase separately; the Pages workflow only publishes the frontend.

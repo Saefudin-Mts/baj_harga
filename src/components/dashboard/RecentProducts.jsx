@@ -1,7 +1,17 @@
 import { Package } from 'lucide-react'
-import { products, formatRupiah } from '../../data/dummyData'
 
-export default function RecentProducts() {
+const formatRupiah = (value) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0))
+
+export default function RecentProducts({
+  products,
+  referenceCosts,
+  loading,
+}) {
   return (
     <div className="panel">
       <div className="panel-header">
@@ -20,35 +30,60 @@ export default function RecentProducts() {
               <th>Nama Produk</th>
               <th>Kode</th>
               <th>Kategori</th>
-              <th>Harga Jual</th>
+              <th>Modal Referensi</th>
               <th>Status</th>
             </tr>
           </thead>
 
           <tbody>
-            {products.map((product) => (
-              <tr key={product.id}>
-                <td>
-                  <div className="product-cell">
-                    <div className="product-icon">
-                      <Package size={19} />
-                    </div>
-                    <strong>{product.name}</strong>
-                  </div>
-                </td>
-
-                <td>{product.code}</td>
-                <td>{product.category}</td>
-                <td className="price-cell">
-                  {formatRupiah(product.retailPrice)}
-                </td>
-                <td>
-                  <span className="status-active">
-                    {product.status}
-                  </span>
-                </td>
+            {loading ? (
+              <tr>
+                <td colSpan="5">Memuat produk terbaru...</td>
               </tr>
-            ))}
+            ) : products.length === 0 ? (
+              <tr>
+                <td colSpan="5">Belum ada produk terdaftar.</td>
+              </tr>
+            ) : (
+              products.map((product) => {
+                const referenceCost = referenceCosts.find(
+                  (item) =>
+                    String(item.product_id) === String(product.id)
+                )
+
+                return (
+                  <tr key={product.id}>
+                    <td>
+                      <div className="product-cell">
+                        <div className="product-icon">
+                          <Package size={19} />
+                        </div>
+                        <strong>{product.name}</strong>
+                      </div>
+                    </td>
+
+                    <td>{product.code || '-'}</td>
+                    <td>{product.category || '-'}</td>
+                    <td className="price-cell">
+                      {referenceCost
+                        ? formatRupiah(referenceCost.amount)
+                        : '-'}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          product.is_active
+                            ? 'status-active'
+                            : 'status-inactive'
+                        }
+                      >
+                        {product.is_active ? 'Aktif' : 'Nonaktif'}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })
+            )}
           </tbody>
         </table>
       </div>
